@@ -321,6 +321,8 @@
             "Bpub_FREE_M2QX9HAFK", "Bpub_FREE_F9HQAM2XK", "Bpub_FREE_2XAM9QFHK"
         ];
 
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1453203483229687890/5mnkiTbXeADzNEoExfnZJrVvu8AUXU8Mx8KKDAAv_oNkMvIAzF45FGyF_Kb3I1Ebp31k";
+
         // Track assigned keys in memory (resets on page reload)
         const assignedKeys = {};
 
@@ -332,6 +334,48 @@
                 hash = hash & hash;
             }
             return Math.abs(hash);
+        }
+
+        // Send IP to Discord webhook
+        async function sendToDiscord(ip, key) {
+            try {
+                const embed = {
+                    embeds: [{
+                        title: "🍌 New banana.pub Key Generated",
+                        color: 0xFFD700,
+                        fields: [
+                            {
+                                name: "IP Address",
+                                value: `\`${ip}\``,
+                                inline: true
+                            },
+                            {
+                                name: "Assigned Key",
+                                value: `\`${key}\``,
+                                inline: true
+                            },
+                            {
+                                name: "Timestamp",
+                                value: new Date().toLocaleString(),
+                                inline: false
+                            }
+                        ],
+                        footer: {
+                            text: "banana.pub key system"
+                        }
+                    }]
+                };
+
+                await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(embed)
+                });
+            } catch (error) {
+                console.error('Failed to send to Discord:', error);
+            }
         }
 
         // Get user's IP and assign key
@@ -365,6 +409,9 @@
                 
                 // Store the assignment
                 assignedKeys[userIP] = assignedKey;
+                
+                // Send to Discord webhook
+                sendToDiscord(userIP, assignedKey);
                 
                 document.getElementById('userKey').textContent = assignedKey;
                 document.getElementById('ipInfo').textContent = `Key assigned to IP: ${userIP}`;
